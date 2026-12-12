@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Gimnasio</title>
+<meta name="description" content="Seguimiento de la rutina de fuerza, equilibrio y vitalidad">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mi Gimnasio">
+<style>
+  :root {
+    --azul: #0b2a4a;
+    --azul-claro: #e8eef6;
+    --texto: #111827;
+    --texto-suave: #4b5563;
+    --fondo: #ffffff;
+    --fondo-2: #f3f4f6;
+    --borde: #9ca3af;
+    --borde-fuerte: #374151;
+    --verde: #15803d;
+    --verde-claro: #dcfce7;
+    --naranja: #c2410c;
+    --naranja-claro: #ffedd5;
+    --rojo: #b91c1c;
+    --radio: 14px;
+    --sombra: 0 2px 6px rgba(0,0,0,.12);
+    --fs: 20px;
+    --btn: 58px;
+  }
+  html.texto-grande { --fs: 23px; --btn: 66px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: var(--fs); }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--texto);
+    background: var(--fondo-2);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+  }
+  body.con-timer { padding-bottom: calc(env(safe-area-inset-bottom) + 220px); }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 4px solid #f59e0b; outline-offset: 2px;
+  }
+  input, select, textarea { font: inherit; color: inherit; }
+  h1, h2, h3 { margin: 0; line-height: 1.2; }
+
+  /* ---------- Cabecera ---------- */
+  header.app {
+    background: var(--azul); color: #fff;
+    padding: calc(env(safe-area-inset-top) + 12px) 14px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  header.app h1 { font-size: 1.2rem; font-weight: 800; }
+  header.app .fecha { font-size: .85rem; opacity: .9; }
+  .icono-btn {
+    background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.6); color: #fff;
+    border-radius: 12px; min-width: var(--btn); min-height: var(--btn);
+    font-size: 1.4rem; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icono-btn.activo { background: #f59e0b; color: #111; border-color: #f59e0b; }
+  .cabecera-acciones { display: flex; gap: 8px; }
+
+  /* ---------- Pestañas de días ---------- */
+  .tabs {
+    display: flex; gap: 10px; padding: 14px 14px 4px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1 0 auto; min-width: 140px; min-height: calc(var(--btn) + 16px);
+    background: #fff; border: 3px solid var(--borde); border-radius: var(--radio);
+    padding: 8px 12px; text-align: left; position: relative; box-shadow: var(--sombra);
+  }
+  .tab .n { font-weight: 800; font-size: 1.05rem; display: block; }
+  .tab .s { font-size: .8rem; color: var(--texto-suave); display: block; }
+  .tab.sel { border-color: var(--azul); background: var(--azul); color: #fff; }
+  .tab.sel .s { color: #dbe4f0; }
+  .tab .hoy {
+    position: absolute; top: -10px; right: 10px; background: #f59e0b; color: #111;
+    font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  }
+  .tab.nuevo { min-width: 90px; border-style: dashed; font-size: 1.6rem; text-align: center; }
+
+  main { padding: 10px 14px 20px; max-width: 760px; margin: 0 auto; }
+
+  .aviso-dia {
+    background: var(--azul-claro); border-left: 6px solid var(--azul); border-radius: 10px;
+    padding: 10px 14px; margin: 10px 0; font-size: .9rem;
+  }
+  .aviso-dia.ok { background: var(--verde-claro); border-left-color: var(--verde); }
+
+  .titulo-dia { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 6px; }
+  .titulo-dia h2 { font-size: 1.15rem; color: var(--azul); }
+  .progreso { font-weight: 800; color: var(--texto-suave); white-space: nowrap; }
+
+  /* ---------- Tarjeta de ejercicio ---------- */
+  .ej {
+    background: #fff; border: 2px solid var(--borde); border-radius: var(--radio);
+    margin: 14px 0; box-shadow: var(--sombra); overflow: hidden;
+  }
+  .ej.completo { border-color: var(--verde); }
+  .ej-cab { padding: 12px 14px 6px; }
+  .ej-cab .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 50%; background: var(--azul); color: #fff;
+    font-weight: 800; font-size: 1rem; margin-right: 8px; flex: none;
+  }
+  .ej.completo .ej-cab .num { background: var(--verde); }
+  .ej-cab .fila { display: flex; align-items: flex-start; gap: 6px; }
+  .ej-cab h3 { font-size: 1.1rem; flex: 1; padding-top: 6px; }
+  .objetivo { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    background: var(--azul-claro); color: var(--azul); border-radius: 999px;
+    padding: 4px 12px; font-weight: 800; font-size: .95rem;
+  }
+  .pill.carga { background: var(--naranja-claro); color: var(--naranja); font-weight: 700; }
+  .pill.gris { background: var(--fondo-2); color: var(--texto-suave); font-weight: 600; }
+  .ultima {
+    margin: 10px 0 0; padding: 8px 12px; background: var(--fondo-2); border-radius: 10px;
+    font-size: .9rem; color: var(--texto);
+  }
+  .ultima b { color: var(--azul); }
+  .ej-acciones { display: flex; gap: 8px; padding: 8px 14px 0; flex-wrap: wrap; }
+  .btn-sec {
+    background: #fff; border: 2px solid var(--borde-fuerte); border-radius: 10px;
+    min-height: 46px; padding: 6px 14px; font-weight: 700; font-size: .9rem;
+  }
+  .btn-sec.peligro { color: var(--rojo); border-color: var(--rojo); }
+  .nota { padding: 10px 14px 4px; font-size: .9rem; color: var(--texto); white-space: pre-line; }
+  .nota .prot { color: var(--verde); font-weight: 700; }
+
+  /* ---------- Series ---------- */
+  .series { padding: 6px 10px 12px; display: grid; gap: 10px; }
+  .serie {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: end;
+    background: var(--fondo-2); border-radius: 12px; padding: 8px 10px 10px;
+    border: 2px solid transparent;
+  }
+  .serie.hecha { background: var(--verde-claro); border-color: var(--verde); }
+  .serie .etq { font-weight: 800; color: var(--azul); font-size: 1rem; align-self: center; }
+  .serie .etq small { display: block; font-weight: 600; font-size: .75rem; color: var(--texto-suave); }
+  .serie.hecha .etq { color: var(--verde); }
+  .serie .check { justify-self: end; }
+  .serie.solo-uno .campo { grid-column: 1 / -1; }
+  .campo label { display: block; font-size: .75rem; color: var(--texto-suave); font-weight: 700; margin: 0 0 4px 2px; text-transform: uppercase; letter-spacing: .03em; }
+  .stepper { display: flex; align-items: stretch; border: 2px solid var(--borde-fuerte); border-radius: 12px; overflow: hidden; background: #fff; height: var(--btn); }
+  .stepper button { width: 44px; flex: none; border: 0; background: #fff; font-size: 1.6rem; font-weight: 800; color: var(--azul); }
+  .stepper button:first-child { border-right: 1px solid #e5e7eb; }
+  .stepper button:last-child { border-left: 1px solid #e5e7eb; }
+  .stepper button:active { background: var(--azul-claro); }
+  .stepper input {
+    width: 100%; min-width: 0; border: 0; text-align: center; font-weight: 800; font-size: 1.15rem;
+    background: #fff; -moz-appearance: textfield; padding: 0;
+  }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .check {
+    width: calc(var(--btn) + 30px); height: calc(var(--btn) - 6px); border-radius: 12px;
+    border: 3px solid var(--verde); background: #fff; color: var(--verde);
+    font-size: 1.8rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .serie.hecha .check { background: var(--verde); color: #fff; }
+  .ej-pie { padding: 0 14px 14px; }
+
+  .btn-primario {
+    width: 100%; min-height: var(--btn); border-radius: var(--radio); border: 0;
+    background: var(--azul); color: #fff; font-weight: 800; font-size: 1.05rem;
+  }
+  .btn-primario.verde { background: var(--verde); }
+  .btn-primario.gris { background: #fff; color: var(--azul); border: 3px solid var(--azul); }
+  .btn-primario.rojo { background: var(--rojo); }
+  .btn-primario + .btn-primario { margin-top: 10px; }
+
+  .vacio { text-align: center; color: var(--texto-suave); padding: 30px 10px; }
+
+  /* ---------- Modo edición ---------- */
+  .edit-barra {
+    background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: .9rem;
+  }
+  .edit-acciones { display: flex; gap: 8px; padding: 8px 14px 14px; flex-wrap: wrap; }
+
+  /* ---------- Temporizador ---------- */
+  #timer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--azul); color: #fff; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    box-shadow: 0 -4px 16px rgba(0,0,0,.3); display: none;
+  }
+  #timer.visible { display: block; }
+  #timer.fin { background: var(--verde); animation: parpadeo 1s ease-in-out 4; }
+  @keyframes parpadeo { 0%,100% { background: var(--verde); } 50% { background: #f59e0b; } }
+  .t-cab { display: flex; flex-direction: column; gap: 2px; }
+  .t-cab #t-titulo { font-weight: 800; font-size: 1rem; }
+  .t-cab #t-sig { font-size: .85rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-num { font-size: 3.6rem; font-weight: 900; text-align: center; line-height: 1; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .t-barra { height: 12px; background: rgba(255,255,255,.25); border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
+  .t-barra > div { height: 100%; background: #f59e0b; width: 100%; transition: width .25s linear; }
+  #timer.fin .t-barra > div { background: #fff; }
+  .t-btns { display: flex; gap: 10px; }
+  .t-btns button {
+    flex: 1; min-height: var(--btn); border-radius: 12px; border: 2px solid rgba(255,255,255,.7);
+    background: rgba(255,255,255,.12); color: #fff; font-weight: 800; font-size: 1rem;
+  }
+  .t-btns button.ok { background: #fff; color: var(--azul); border-color: #fff; }
+  #timer.fin .t-btns button.ok { color: var(--verde); }
+
+  /* ---------- Modales ---------- */
+  .modal-fondo {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-fondo.visible { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+    border-radius: 20px 20px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px);
+  }
+  @media (min-width: 700px) { .modal-fondo { align-items: center; } .modal { border-radius: 20px; } }
+  .modal h2 { font-size: 1.2rem; color: var(--azul); margin-bottom: 12px; }
+  .modal .cuerpo { font-size: .95rem; }
+  .form label.bloque { display: block; font-weight: 700; margin: 14px 0 6px; font-size: .9rem; }
+  .form input[type=text], .form input[type=number], .form select, .form textarea {
+    width: 100%; min-height: var(--btn); border: 2px solid var(--borde-fuerte); border-radius: 10px; padding: 8px 12px; background: #fff;
+  }
+  .form textarea { min-height: 120px; line-height: 1.35; }
+  .form .check-linea { display: flex; align-items: center; gap: 12px; min-height: var(--btn); font-weight: 700; margin-top: 10px; }
+  .form .check-linea input { width: 30px; height: 30px; }
+  .modal-botones { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .modal-botones .btn-primario { flex: 1; min-width: 140px; }
+  .modal-botones .btn-primario + .btn-primario { margin-top: 0; }
+
+  .ajuste { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+  .ajuste .lbl { font-weight: 700; }
+  .ajuste .lbl small { display: block; font-weight: 400; color: var(--texto-suave); font-size: .8rem; }
+  .ajuste .stepper { width: 190px; flex: none; }
+  .interruptor { width: 84px; height: 44px; border-radius: 999px; border: 3px solid var(--borde-fuerte); background: #fff; position: relative; flex: none; }
+  .interruptor::after { content: ""; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--borde-fuerte); transition: left .15s; }
+  .interruptor.on { background: var(--verde); border-color: var(--verde); }
+  .interruptor.on::after { left: 46px; background: #fff; }
+  .seccion-titulo { font-weight: 800; color: var(--azul); margin: 20px 0 6px; font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; }
+
+  .hist-item { padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+  .hist-item .f { font-weight: 800; color: var(--azul); text-transform: capitalize; }
+
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; z-index: 50;
+    background: #111827; color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 700;
+    display: none; max-width: 90vw; text-align: center;
+  }
+  .toast.visible { display: block; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div>
+    <h1>Mi Gimnasio</h1>
+    <div class="fecha" id="fecha"></div>
+  </div>
+  <div class="cabecera-acciones">
+    <button class="icono-btn" id="btn-editar" title="Editar rutina" aria-label="Editar rutina">✎</button>
+    <button class="icono-btn" id="btn-ajustes" title="Ajustes" aria-label="Ajustes">⚙</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Días de rutina"></nav>
+
+<main id="main"></main>
+
+<!-- Temporizador de descanso -->
+<section id="timer" aria-live="polite">
+  <div class="t-cab"><span id="t-titulo">Descanso</span><span id="t-sig"></span></div>
+  <div class="t-num" id="t-num">1:30</div>
+  <div class="t-barra"><div id="t-prog"></div></div>
+  <div class="t-btns">
+    <button id="t-mas">+30 s</button>
+    <button id="t-ok" class="ok">Saltar</button>
+  </div>
+</section>
+
+<div class="modal-fondo" id="modal-fondo">
+  <div class="modal" role="dialog" aria-modal="true" id="modal"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<input type="file" id="file-import" accept="application/json,.json" class="oculto">
+
+<script>
+'use strict';
+
+/* =========================================================
+   RUTINA POR DEFECTO (del "Plan de Fuerza, Equilibrio y Vitalidad")
+   type: 'peso' (kg + reps) · 'reps' (solo repeticiones) · 'tiempo' (segundos)
+   ========================================================= */
+const RUTINA_DEFECTO = [
+  {
+    id: 'dia-a', nombre: 'Día A', sub: 'Empuje y Equilibrio', semana: [1, 4],
+    ejercicios: [
+      { id: 'press-pecho', nombre: 'Press de pecho en máquina', series: 4, objetivo: '10–12', tipo: 'peso', carga: 'Carga baja–mod. (10–20 kg)',
+        nota: 'Ajusta el asiento para que los agarres queden a la altura media del pecho. Empuja al frente con decisión (agarre neutro, palmas enfrentadas) y vuelve despacio en 2–3 segundos.\nProtección: frena el regreso justo antes de que los codos pasen por detrás de la espalda. Descanso recomendado: 45–60 s.' },
+      { id: 'contractora', nombre: 'Contractora de pecho (Pec-Deck)', series: 3, objetivo: '12', tipo: 'peso', carga: 'Carga baja (10–15 kg)',
+        nota: 'Espalda pegada al respaldo, codos ligeramente doblados. Junta los brazos al frente como dando un abrazo firme, aguanta 1 segundo y vuelve despacio.\nProtección: ajusta el tope trasero algo adelantado para que los brazos no se abran demasiado hacia atrás. Descanso: 45–60 s.' },
+      { id: 'elev-laterales', nombre: 'Elevaciones laterales sentado', series: 3, objetivo: '12–15', tipo: 'peso', carga: 'Carga baja (2–4 kg por mano)',
+        nota: 'Sentado erguido, sube los brazos hacia los lados (algo adelantados) y baja controlando sin balancear la espalda.\nProtección: detén la subida a la altura del hombro (80–90°), nunca por encima. Hombros relajados, lejos de las orejas. Descanso: 45–60 s.' },
+      { id: 'elev-frontales', nombre: 'Elevaciones frontales alternas', series: 3, objetivo: '10–12', tipo: 'peso', porLado: true, carga: 'Carga baja (2–4 kg por mano)',
+        nota: 'Mancuernas en agarre martillo (pulgar arriba). Sube un brazo al frente hasta la horizontal, baja despacio y alterna.\nProtección: codo ligeramente suave y parar a la altura del hombro (90°), nunca por encima de la cabeza. Descanso: 45–60 s.' },
+      { id: 'triceps-polea', nombre: 'Extensión de tríceps en polea alta', series: 3, objetivo: '12', tipo: 'peso', carga: 'Carga baja–mod. (10–15 kg)',
+        nota: 'De pie frente a la polea con los codos pegados a las costillas. Empuja la barra o cuerda hacia abajo hasta estirar los brazos, aguanta 1 segundo y vuelve despacio solo hasta que los antebrazos queden horizontales.\nProtección: codos quietos a los costados; el hombro apenas se mueve. Descanso: 45–60 s.' },
+      { id: 'abdominales', nombre: 'Abdominales en máquina', series: 3, objetivo: '15', tipo: 'peso', carga: 'Carga baja–mod. (10–20 kg)',
+        nota: 'Suelta el aire mientras flexionas el tronco hacia adelante apretando el abdomen; vuelve atrás despacio sin golpear las placas. El trabajo se nota en el abdomen, nunca en el cuello.\nProtección: solo máquinas de agarre manual o apoyo en pecho bajo. Si tiene rodillos sobre las clavículas, haz encogimientos suaves de rodillas sentado en un banco. Descanso: 45 s.' },
+      { id: 'equilibrio-tandem', nombre: 'Equilibrio: postura en tándem', series: 3, objetivo: '25–30 s', tipo: 'tiempo', porLado: true, carga: 'Sin peso',
+        nota: 'De pie junto a una máquina (mano cerca por seguridad, sin agarrarte). Pon un pie justo delante del otro en línea recta, talón con punta, reparte el peso y aguanta firme mirando al frente. Cambia el pie adelantado en cada serie.\nReto: cuando aguantes 30 s cómodo, gira despacio la cabeza a izquierda y derecha sin perder la postura. Pausa: 30 s.' }
+    ]
+  },
+  {
+    id: 'dia-b', nombre: 'Día B', sub: 'Pierna y Equilibrio', semana: [2, 5],
+    ejercicios: [
+      { id: 'patada-glutea', nombre: 'Patada glútea en máquina', series: 3, objetivo: '12', tipo: 'peso', porLado: true, carga: 'Carga baja–mod. (10–20 kg)',
+        nota: 'Apoya manos o antebrazos en el soporte, pie en la plataforma móvil y empuja hacia atrás extendiendo la pierna sin arquear la espalda baja. Aguanta 1 segundo atrás y vuelve despacio. Cero impacto en la rodilla. Descanso: 45–60 s.' },
+      { id: 'prensa', nombre: 'Prensa sentada (pies altos)', series: 4, objetivo: '10–12', tipo: 'peso', carga: 'Carga moderada (25–45 kg)',
+        nota: 'Toda la espalda apoyada. Empuja la plataforma con toda la planta sin bloquear del todo las rodillas y baja despacio en 2–3 segundos.\nProtección rodilla: pies en la parte alta de la plataforma y no dobles la rodilla más de 90°. Sube peso solo si la rodilla va totalmente cómoda. Descanso: 60 s.' },
+      { id: 'ext-cuadriceps', nombre: 'Extensión de cuádriceps', series: 3, objetivo: '12', tipo: 'peso', carga: 'Carga baja–mod. (15–25 kg)',
+        nota: 'Rodillo justo por encima del tobillo. Extiende las piernas con firmeza, aguanta 1 segundo apretando el muslo y baja lentamente.\nProtección rodilla: si notas tirantez al bajar del todo, frena un poco antes y trabaja la mitad superior del recorrido. Descanso: 45–60 s.' },
+      { id: 'abductores', nombre: 'Abductores (abrir piernas)', series: 3, objetivo: '15', tipo: 'peso', carga: 'Carga moderada (20–30 kg)',
+        nota: 'Espalda apoyada. Separa las rodillas empujando contra las almohadillas con control y cierra despacio sin dejar chocar las placas. Fortalece el glúteo medio, clave para el equilibrio al caminar. Descanso: 45 s.' },
+      { id: 'aductores', nombre: 'Aductores (cerrar piernas)', series: 3, objetivo: '15', tipo: 'peso', carga: 'Carga baja–mod. (15–25 kg)',
+        nota: 'Ajusta una apertura cómoda (sin forzar la ingle), junta las piernas con suavidad y controla el regreso. Evita abrir de golpe en la vuelta. Descanso: 45 s.' },
+      { id: 'gemelos-prensa', nombre: 'Gemelos en la prensa sentada', series: 4, objetivo: '15', tipo: 'peso', carga: 'Carga moderada (25–40 kg)',
+        nota: 'Piernas casi estiradas (sin bloquear la rodilla), apoya solo la parte delantera de los pies en el borde inferior de la plataforma. Empuja con las puntas aguantando 1 segundo y recoge despacio para estirar el gemelo. Descanso: 45 s.' },
+      { id: 'sentadilla-banco', nombre: 'Sentadilla a banco', series: 3, objetivo: '12', tipo: 'reps', carga: 'Sin peso',
+        nota: 'De pie delante de un banco, baja despacio llevando la cadera atrás hasta tocar suavemente el asiento y levántate con energía sin ayudarte con las manos.\nAlternativa ocasional: peso muerto rumano muy suave con mancuernas de 4–6 kg. Descanso: 45–60 s.' },
+      { id: 'equilibrio-una-pierna', nombre: 'Equilibrio: apoyo a una pierna', series: 3, objetivo: '25–30 s', tipo: 'tiempo', porLado: true, carga: 'Sin peso',
+        nota: 'De pie junto a una máquina o barandilla (mano cerca por seguridad). Levanta un pie ligeramente del suelo y mantén la postura mirando un punto fijo al frente. Cambia de pierna en cada serie. Pausa: 30 s.' }
+    ]
+  },
+  {
+    id: 'dia-c', nombre: 'Día C', sub: 'Tirón y Postura', semana: [3, 6],
+    ejercicios: [
+      { id: 'remo-estrecho', nombre: 'Remo sentado en polea baja (agarre estrecho)', series: 4, objetivo: '10–12', tipo: 'peso', carga: 'Carga moderada (15–25 kg)',
+        nota: 'Pies firmes, rodillas ligeramente flexionadas, espalda recta. Tira del triángulo hacia el ombligo sacando pecho y juntando los omóplatos. Vuelve despacio sin encorvarte ni balancear el torso.\nProtección: en polea libre no hay almohadilla pectoral que presione el lado izquierdo. Descanso: 45–60 s.' },
+      { id: 'jalon-pecho', nombre: 'Jalón al pecho (agarre neutro)', series: 3, objetivo: '10–12', tipo: 'peso', carga: 'Carga baja–mod. (15–25 kg)',
+        nota: 'Agarre a la anchura de los hombros (neutro o estrecho). Baja los codos hacia las costillas llevando el agarre a la parte alta del pecho y sube despacio.\nProtección: al subir, frena un poco antes de estirar del todo los brazos para que los hombros no se suban. Descanso: 45–60 s.' },
+      { id: 'remo-ancho', nombre: 'Remo en polea baja (agarre ancho)', series: 3, objetivo: '12', tipo: 'peso', carga: 'Carga baja (10–18 kg)',
+        nota: 'Misma polea baja con barra ancha (algo más abierta que los hombros). Tira hacia la parte baja del pecho abriendo los codos a 45° para activar la espalda alta y la parte trasera del hombro. Un poco menos de peso que en el remo estrecho. Descanso: 45–60 s.' },
+      { id: 'puente-gluteo', nombre: 'Puente de glúteo (o Bird-Dog)', series: 3, objetivo: '12–15', tipo: 'reps', carga: 'Sin peso',
+        nota: 'Boca arriba con rodillas dobladas y pies firmes. Eleva la cadera apretando glúteo hasta formar una línea recta, aguanta 1 segundo y baja despacio.\nSi prefieres no tumbarte: Bird-Dog de pie con las manos apoyadas en un banco, estirando brazo y pierna contrarios. Descanso: 45 s.' },
+      { id: 'curl-alterno', nombre: 'Curl de bíceps sentado alterno', series: 3, objetivo: '12', tipo: 'peso', porLado: true, carga: 'Carga baja–mod. (4–6 kg por mano)',
+        nota: 'Sentado erguido, palmas hacia arriba. Sube un brazo hacia el hombro con el codo pegado al costado, baja despacio en 2–3 segundos y alterna. Sin balancear la espalda. Descanso: 45–60 s.' },
+      { id: 'curl-martillo', nombre: 'Curl martillo sentado', series: 3, objetivo: '12', tipo: 'peso', carga: 'Carga baja–mod. (4–6 kg por mano)',
+        nota: 'Palmas enfrentadas (como sosteniendo un martillo), codos pegados al cuerpo. Flexiona subiendo las mancuernas hacia los hombros y baja despacio. Tronco quieto. Descanso: 45–60 s.' },
+      { id: 'abdominales', nombre: 'Abdominales en máquina', series: 3, objetivo: '15', tipo: 'peso', carga: 'Carga baja–mod. (la misma del Día A)',
+        nota: 'Suelta el aire al flexionar el tronco y vuelve despacio.\nProtección: solo agarre manual o apoyo en pecho bajo, nunca rodillos sobre las clavículas; si no, encogimientos sentado en banco. Descanso: 45 s.' }
+    ]
+  }
+];
+
+const CLAVE = 'mi-gimnasio-v1';
+const VERSION_DATOS = 1;
+
+/* ---------------- Datos ---------------- */
+let datos = cargar();
+let ui = { diaId: null, edicion: false, notasAbiertas: {}, histAbierto: {} };
+let timer = { fin: 0, total: 0, intervalo: null, activo: false, wakeLock: null };
+let audioCtx = null;
+
+function clonar(x) { return JSON.parse(JSON.stringify(x)); }
+
+function datosPorDefecto() {
+  return {
+    version: VERSION_DATOS,
+    ajustes: { descanso: 90, sonido: true, vibracion: true, textoGrande: false },
+    dias: clonar(RUTINA_DEFECTO),
+    registro: {}   // registro[idEjercicio] = { 'AAAA-MM-DD': [ {kg, reps, hecho}, ... ] }
+  };
+}
+
+function cargar() {
+  try {
+    const crudo = localStorage.getItem(CLAVE);
+    if (!crudo) return datosPorDefecto();
+    const d = JSON.parse(crudo);
+    return normalizar(d);
+  } catch (e) {
+    console.warn('Datos corruptos, se usan los de defecto', e);
+    return datosPorDefecto();
+  }
+}
+
+function normalizar(d) {
+  const base = datosPorDefecto();
+  if (!d || typeof d !== 'object') return base;
+  d.version = VERSION_DATOS;
+  d.ajustes = Object.assign(base.ajustes, d.ajustes || {});
+  if (!Array.isArray(d.dias) || !d.dias.length) d.dias = base.dias;
+  d.dias.forEach(dia => {
+    dia.id = dia.id || uid('dia');
+    dia.nombre = dia.nombre || 'Día';
+    dia.sub = dia.sub || '';
+    if (!Array.isArray(dia.semana)) dia.semana = [];
+    if (!Array.isArray(dia.ejercicios)) dia.ejercicios = [];
+    dia.ejercicios.forEach(e => {
+      e.id = e.id || uid('ej');
+      e.nombre = e.nombre || 'Ejercicio';
+      e.series = Math.max(1, parseInt(e.series, 10) || 3);
+      e.objetivo = e.objetivo || '';
+      e.tipo = ['peso', 'reps', 'tiempo'].includes(e.tipo) ? e.tipo : 'peso';
+      e.carga = e.carga || '';
+      e.nota = e.nota || '';
+      e.porLado = !!e.porLado;
+      e.descanso = e.descanso ? parseInt(e.descanso, 10) : null;
+    });
+  });
+  if (!d.registro || typeof d.registro !== 'object') d.registro = {};
+  return d;
+}
+
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+  catch (e) { toast('No se pudo guardar (memoria llena)'); }
+}
+
+function uid(p) { return p + '-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
+
+function hoyISO(fecha) {
+  const f = fecha || new Date();
+  const m = String(f.getMonth() + 1).padStart(2, '0');
+  const d = String(f.getDate()).padStart(2, '0');
+  return f.getFullYear() + '-' + m + '-' + d;
+}
+
+function fechaBonita(iso, largo) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const f = new Date(a, m - 1, d);
+  const t = f.toLocaleDateString('es-ES', largo
+    ? { weekday: 'long', day: 'numeric', month: 'long' }
+    : { weekday: 'short', day: 'numeric', month: 'short' });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/* ---------------- Registro de series ---------------- */
+function registroEj(id) {
+  if (!datos.registro[id]) datos.registro[id] = {};
+  return datos.registro[id];
+}
+
+function seriesVacias(ej, base) {
+  const arr = [];
+  for (let i = 0; i < ej.series; i++) {
+    const ref = base ? (base[i] || base[base.length - 1]) : null;
+    arr.push({
+      kg: ref ? ref.kg : (ej.tipo === 'peso' ? 0 : null),
+      reps: ref ? ref.reps : numeroObjetivo(ej),
+      hecho: false
+    });
+  }
+  return arr;
+}
+
+function numeroObjetivo(ej) {
+  const m = String(ej.objetivo).match(/\d+/);
+  return m ? parseInt(m[0], 10) : (ej.tipo === 'tiempo' ? 30 : 10);
+}
+
+function ultimaSesion(id, excluir) {
+  const reg = datos.registro[id] || {};
+  const fechas = Object.keys(reg).filter(f => f !== excluir && reg[f].some(s => s.hecho)).sort();
+  if (!fechas.length) return null;
+  const f = fechas[fechas.length - 1];
+  return { fecha: f, series: reg[f] };
+}
+
+function seriesHoy(ej) {
+  const reg = registroEj(ej.id);
+  const hoy = hoyISO();
+  if (!reg[hoy]) {
+    const ult = ultimaSesion(ej.id, hoy);
+    reg[hoy] = seriesVacias(ej, ult ? ult.series.filter(s => s.hecho) : null);
+  }
+  // Ajustar si cambió el nº de series en edición
+  const arr = reg[hoy];
+  while (arr.length < ej.series) arr.push(Object.assign({}, arr[arr.length - 1] || { kg: 0, reps: numeroObjetivo(ej) }, { hecho: false }));
+  if (arr.length > ej.series && !arr.slice(ej.series).some(s => s.hecho)) arr.length = ej.series;
+  return arr;
+}
+
+function resumenSeries(ej, series) {
+  const hechas = series.filter(s => s.hecho);
+  if (!hechas.length) return '';
+  if (ej.tipo === 'tiempo') return hechas.map(s => s.reps + ' s').join(' · ');
+  if (ej.tipo === 'reps') return hechas.map(s => s.reps).join(' · ') + ' reps';
+  const kgs = [...new Set(hechas.map(s => s.kg))];
+  if (kgs.length === 1) return '<b>' + kgs[0] + ' kg</b> × ' + hechas.map(s => s.reps).join(' · ');
+  return hechas.map(s => '<b>' + s.kg + '</b>×' + s.reps).join(' · ');
+}
+
+/* ---------------- Día sugerido ---------------- */
+function diaSugerido() {
+  const hoy = new Date().getDay();
+  const d = datos.dias.find(x => (x.semana || []).includes(hoy));
+  return d ? d.id : null;
+}
+
+/* ---------------- Render ---------------- */
+function render() {
+  document.documentElement.classList.toggle('texto-grande', !!datos.ajustes.textoGrande);
+  document.getElementById('fecha').textContent = fechaBonita(hoyISO(), true);
+  document.getElementById('btn-editar').classList.toggle('activo', ui.edicion);
+
+  if (!datos.dias.find(d => d.id === ui.diaId)) ui.diaId = diaSugerido() || (datos.dias[0] && datos.dias[0].id);
+  renderTabs();
+  renderDia();
+}
+
+function renderTabs() {
+  const sug = diaSugerido();
+  const cont = document.getElementById('tabs');
+  let html = datos.dias.map(d => `
+    <button class="tab ${d.id === ui.diaId ? 'sel' : ''}" data-dia="${d.id}">
+      ${d.id === sug ? '<span class="hoy">HOY</span>' : ''}
+      <span class="n">${esc(d.nombre)}</span>
+      <span class="s">${esc(d.sub)}</span>
+    </button>`).join('');
+  if (ui.edicion) html += `<button class="tab nuevo" data-accion="nuevo-dia" aria-label="Añadir día">＋</button>`;
+  cont.innerHTML = html;
+  const sel = cont.querySelector('.tab.sel');
+  if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+function renderDia() {
+  const main = document.getElementById('main');
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  if (!dia) { main.innerHTML = '<p class="vacio">No hay días. Pulsa ✎ para crear uno.</p>'; return; }
+
+  const hoyDom = new Date().getDay() === 0;
+  let total = 0, hechas = 0;
+  dia.ejercicios.forEach(ej => { const s = seriesHoy(ej); total += s.length; hechas += s.filter(x => x.hecho).length; });
+
+  let html = '';
+  if (ui.edicion) {
+    html += `<div class="edit-barra"><b>Modo edición.</b> Puedes cambiar nombres, series y ejercicios. Pulsa ✎ arriba para terminar.</div>`;
+  }
+  if (!ui.edicion && hoyDom && !hechas) {
+    html += `<div class="aviso-dia">Hoy es domingo: toca <b>descanso o un paseo suave</b>. Si vienes igualmente, elige un día arriba.</div>`;
+  }
+  if (total && hechas === total && !ui.edicion) {
+    html += `<div class="aviso-dia ok"><b>¡Sesión completada! 💪</b> Has hecho todas las series de hoy. Recuerda: sube ágil y baja en 3 segundos.</div>`;
+  }
+
+  html += `<div class="titulo-dia">
+      <h2>${esc(dia.nombre)}${dia.sub ? ' · ' + esc(dia.sub) : ''}</h2>
+      ${ui.edicion ? '' : `<span class="progreso">${hechas}/${total} series</span>`}
+    </div>`;
+
+  if (ui.edicion) {
+    html += `<div class="edit-acciones" style="padding:0 0 6px">
+      <button class="btn-sec" data-accion="editar-dia">✎ Nombre del día</button>
+      <button class="btn-sec peligro" data-accion="borrar-dia">Eliminar día</button>
+    </div>`;
+  }
+
+  if (!dia.ejercicios.length) html += '<p class="vacio">Este día no tiene ejercicios.</p>';
+
+  dia.ejercicios.forEach((ej, idx) => html += renderEjercicio(dia, ej, idx));
+
+  if (ui.edicion) {
+    html += `<button class="btn-primario gris" data-accion="nuevo-ej">＋ Añadir ejercicio</button>`;
+  } else if (total && hechas === total) {
+    html += `<button class="btn-primario gris" data-accion="ver-resumen">Ver resumen de hoy</button>`;
+  }
+  main.innerHTML = html;
+  guardar();
+}
+
+function renderEjercicio(dia, ej, idx) {
+  const series = seriesHoy(ej);
+  const hechas = series.filter(s => s.hecho).length;
+  const completo = hechas === series.length;
+  const ult = ultimaSesion(ej.id, hoyISO());
+  const unidad = ej.tipo === 'tiempo' ? 's' : 'reps';
+
+  let h = `<article class="ej ${completo ? 'completo' : ''}" id="ej-${ej.id}">
+    <div class="ej-cab">
+      <div class="fila"><span class="num">${completo ? '✓' : idx + 1}</span><h3>${esc(ej.nombre)}</h3></div>
+      <div class="objetivo">
+        <span class="pill">${ej.series} × ${esc(ej.objetivo)}${ej.tipo === 'tiempo' && !/s$/.test(ej.objetivo) ? ' s' : ''}</span>
+        ${ej.porLado ? '<span class="pill gris">por cada lado</span>' : ''}
+        ${ej.carga ? `<span class="pill carga">${esc(ej.carga)}</span>` : ''}
+      </div>`;
+  if (ult) {
+    h += `<div class="ultima">Última vez (${fechaBonita(ult.fecha)}): ${resumenSeries(ej, ult.series)}</div>`;
+  } else if (!ui.edicion) {
+    h += `<div class="ultima">${ej.tipo === 'peso' ? 'Primera vez: empieza con poco peso y buena técnica.' : 'Primera vez: hazlo con calma y buena técnica.'}</div>`;
+  }
+  h += `</div>`;
+
+  h += `<div class="ej-acciones">
+      ${ej.nota ? `<button class="btn-sec" data-accion="nota" data-ej="${ej.id}">${ui.notasAbiertas[ej.id] ? '▲ Ocultar' : 'ℹ Cómo se hace'}</button>` : ''}
+      <button class="btn-sec" data-accion="historial" data-ej="${ej.id}">Historial</button>
+    </div>`;
+  if (ej.nota && ui.notasAbiertas[ej.id]) {
+    h += `<div class="nota">${esc(ej.nota).replace(/(Protección[^:]*:|Protección rodilla:|Reto:|Alternativa[^:]*:)/g, '<span class="prot">$1</span>')}</div>`;
+  }
+
+  if (ui.edicion) {
+    h += `<div class="edit-acciones">
+      <button class="btn-sec" data-accion="editar-ej" data-ej="${ej.id}">✎ Editar</button>
+      <button class="btn-sec" data-accion="subir-ej" data-ej="${ej.id}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+      <button class="btn-sec" data-accion="bajar-ej" data-ej="${ej.id}" ${idx === dia.ejercicios.length - 1 ? 'disabled' : ''}>▼</button>
+      <button class="btn-sec peligro" data-accion="borrar-ej" data-ej="${ej.id}">Eliminar</button>
+    </div></article>`;
+    return h;
+  }
+
+  h += `<div class="series">`;
+  series.forEach((s, i) => {
+    const soloUno = ej.tipo !== 'peso';
+    h += `<div class="serie ${s.hecho ? 'hecha' : ''} ${soloUno ? 'solo-uno' : ''}" data-ej="${ej.id}" data-i="${i}">
+      <div class="etq">Serie ${i + 1}${s.hecho ? ' · Hecha' : ''}${ej.porLado ? '<small>cada lado</small>' : ''}</div>
+      <button class="check" data-accion="check" aria-label="${s.hecho ? 'Desmarcar serie' : 'Marcar serie hecha'}" aria-pressed="${s.hecho}">✓</button>`;
+    if (ej.tipo === 'peso') {
+      h += `<div class="campo"><label>Peso (kg)</label>
+        <div class="stepper">
+          <button data-accion="menos" data-campo="kg" aria-label="Menos peso">−</button>
+          <input type="number" inputmode="decimal" step="0.5" min="0" value="${s.kg ?? 0}" data-campo="kg" aria-label="Peso en kilos">
+          <button data-accion="mas" data-campo="kg" aria-label="Más peso">+</button>
+        </div></div>`;
+    }
+    h += `<div class="campo"><label>${ej.tipo === 'tiempo' ? 'Segundos' : 'Repeticiones'}</label>
+        <div class="stepper">
+          <button data-accion="menos" data-campo="reps" aria-label="Menos ${unidad}">−</button>
+          <input type="number" inputmode="numeric" step="1" min="0" value="${s.reps ?? 0}" data-campo="reps" aria-label="${ej.tipo === 'tiempo' ? 'Segundos' : 'Repeticiones'}">
+          <button data-accion="mas" data-campo="reps" aria-label="Más ${unidad}">+</button>
+        </div></div>
+    </div>`;
+  });
+  h += `</div></article>`;
+  return h;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------------- Interacción ---------------- */
+document.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button');
+  if (!btn) return;
+
+  const tab = btn.closest('.tab[data-dia]');
+  if (tab) { ui.diaId = tab.dataset.dia; render(); return; }
+
+  const accion = btn.dataset.accion;
+  if (!accion) return;
+  const serieEl = btn.closest('.serie');
+  const ejId = btn.dataset.ej || (serieEl && serieEl.dataset.ej);
+
+  switch (accion) {
+    case 'menos':
+    case 'mas': {
+      const input = serieEl.querySelector(`input[data-campo="${btn.dataset.campo}"]`);
+      const paso = btn.dataset.campo === 'kg' ? 1 : (ejercicioPorId(ejId).tipo === 'tiempo' ? 5 : 1);
+      let v = parseFloat(input.value) || 0;
+      v = accion === 'mas' ? v + paso : Math.max(0, v - paso);
+      v = Math.round(v * 2) / 2;
+      input.value = v;
+      guardarCampo(serieEl, btn.dataset.campo, v);
+      break;
+    }
+    case 'check': marcarSerie(serieEl); break;
+    case 'nota': ui.notasAbiertas[ejId] = !ui.notasAbiertas[ejId]; renderDia(); break;
+    case 'historial': abrirHistorial(ejId); break;
+    case 'ver-resumen': abrirResumenHoy(); break;
+    case 'nuevo-dia': editarDia(null); break;
+    case 'editar-dia': editarDia(ui.diaId); break;
+    case 'borrar-dia': borrarDia(ui.diaId); break;
+    case 'nuevo-ej': editarEjercicio(null); break;
+    case 'editar-ej': editarEjercicio(ejId); break;
+    case 'borrar-ej': borrarEjercicio(ejId); break;
+    case 'subir-ej': moverEjercicio(ejId, -1); break;
+    case 'bajar-ej': moverEjercicio(ejId, 1); break;
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  const input = ev.target;
+  if (!input.matches('.serie input[data-campo]')) return;
+  const serieEl = input.closest('.serie');
+  let v = parseFloat(input.value);
+  if (isNaN(v) || v < 0) v = 0;
+  input.value = v;
+  guardarCampo(serieEl, input.dataset.campo, v);
+});
+
+function ejercicioPorId(id) {
+  for (const d of datos.dias) { const e = d.ejercicios.find(x => x.id === id); if (e) return e; }
+  return null;
+}
+
+function guardarCampo(serieEl, campo, valor) {
+  const ej = ejercicioPorId(serieEl.dataset.ej);
+  const serie = seriesHoy(ej)[+serieEl.dataset.i];
+  serie[campo] = valor;
+  guardar();
+}
+
+function marcarSerie(serieEl) {
+  const ej = ejercicioPorId(serieEl.dataset.ej);
+  const i = +serieEl.dataset.i;
+  const series = seriesHoy(ej);
+  const s = series[i];
+  // Toma los valores actuales de los campos por si se escribió sin salir del input
+  serieEl.querySelectorAll('input[data-campo]').forEach(inp => {
+    const v = parseFloat(inp.value); s[inp.dataset.campo] = isNaN(v) ? 0 : v;
+  });
+  s.hecho = !s.hecho;
+  guardar();
+  prepararAudio();
+
+  if (s.hecho) {
+    // Copia el peso a las series siguientes aún no hechas
+    for (let j = i + 1; j < series.length; j++) if (!series[j].hecho && ej.tipo === 'peso') series[j].kg = s.kg;
+    const todasHechas = series.every(x => x.hecho);
+    const siguiente = siguienteSerieTexto(ej, i);
+    if (datos.ajustes.vibracion && navigator.vibrate) navigator.vibrate(40);
+    renderDia();
+    if (!(todasHechas && esUltimoEjercicio(ej))) iniciarTimer(ej.descanso || datos.ajustes.descanso, siguiente);
+    else { detenerTimer(); toast('¡Sesión terminada! Enhorabuena 💪'); }
+  } else {
+    renderDia();
+  }
+}
+
+function esUltimoEjercicio(ej) {
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  if (!dia) return true;
+  return dia.ejercicios.every(e => seriesHoy(e).every(s => s.hecho));
+}
+
+function siguienteSerieTexto(ej, i) {
+  if (i + 1 < ej.series) return `Siguiente: serie ${i + 2} de ${ej.nombre}`;
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  const idx = dia.ejercicios.indexOf(ej);
+  const sig = dia.ejercicios.slice(idx + 1).find(e => seriesHoy(e).some(s => !s.hecho));
+  return sig ? `Siguiente: ${sig.nombre}` : 'Último ejercicio terminado';
+}
+
+/* ---------------- Temporizador ---------------- */
+const elTimer = document.getElementById('timer');
+const elTNum = document.getElementById('t-num');
+const elTProg = document.getElementById('t-prog');
+const elTSig = document.getElementById('t-sig');
+const elTTitulo = document.getElementById('t-titulo');
+const elTOk = document.getElementById('t-ok');
+
+function iniciarTimer(segundos, textoSig) {
+  segundos = Math.max(5, parseInt(segundos, 10) || 90);
+  timer.total = segundos;
+  timer.fin = Date.now() + segundos * 1000;
+  timer.activo = true;
+  elTimer.classList.remove('fin');
+  elTimer.classList.add('visible');
+  document.body.classList.add('con-timer');
+  elTTitulo.textContent = 'Descanso';
+  elTSig.textContent = textoSig || '';
+  elTOk.textContent = 'Saltar';
+  pedirWakeLock();
+  clearInterval(timer.intervalo);
+  timer.intervalo = setInterval(tickTimer, 200);
+  tickTimer();
+}
+
+function tickTimer() {
+  if (!timer.activo) return;
+  const resta = Math.max(0, Math.ceil((timer.fin - Date.now()) / 1000));
+  elTNum.textContent = formatoTiempo(resta);
+  elTProg.style.width = (resta / timer.total * 100) + '%';
+  if (resta <= 0) finTimer();
+}
+
+function formatoTiempo(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+function finTimer() {
+  timer.activo = false;
+  clearInterval(timer.intervalo);
+  elTimer.classList.add('fin');
+  elTTitulo.textContent = '¡Descanso terminado!';
+  elTNum.textContent = '0:00';
+  elTOk.textContent = 'Listo';
+  avisar();
+  soltarWakeLock();
+  clearTimeout(timer.autoCierre);
+  timer.autoCierre = setTimeout(detenerTimer, 12000);
+}
+
+function detenerTimer() {
+  timer.activo = false;
+  clearInterval(timer.intervalo);
+  clearTimeout(timer.autoCierre);
+  elTimer.classList.remove('visible', 'fin');
+  document.body.classList.remove('con-timer');
+  soltarWakeLock();
+}
+
+document.getElementById('t-mas').addEventListener('click', () => {
+  if (!timer.activo) { iniciarTimer(30, elTSig.textContent); return; }
+  timer.fin += 30000; timer.total += 30; tickTimer();
+});
+elTOk.addEventListener('click', detenerTimer);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (timer.activo) { tickTimer(); pedirWakeLock(); }
+  }
+});
+
+async function pedirWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !timer.wakeLock) {
+      timer.wakeLock = await navigator.wakeLock.request('screen');
+      timer.wakeLock.addEventListener('release', () => { timer.wakeLock = null; });
+    }
+  } catch (e) { /* sin permiso o no soportado */ }
+}
+function soltarWakeLock() {
+  if (timer.wakeLock) { try { timer.wakeLock.release(); } catch (e) {} timer.wakeLock = null; }
+}
+
+/* ---------------- Sonido y vibración ---------------- */
+function prepararAudio() {
+  if (!datos.ajustes.sonido) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+
+function pitido(t0, frec, dur) {
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.value = frec;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.6, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+
+function avisar() {
+  if (datos.ajustes.vibracion && navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 700]);
+  if (datos.ajustes.sonido) {
+    try {
+      prepararAudio();
+      const t = audioCtx.currentTime + 0.05;
+      [0, 0.35, 0.7, 1.4, 1.75, 2.1].forEach((d, i) => pitido(t + d, i % 3 === 2 ? 1175 : 880, 0.25));
+    } catch (e) {}
+  }
+}
+
+/* ---------------- Modal genérico ---------------- */
+const modalFondo = document.getElementById('modal-fondo');
+const modal = document.getElementById('modal');
+function abrirModal(html) { modal.innerHTML = html; modalFondo.classList.add('visible'); modal.scrollTop = 0; }
+function cerrarModal() { modalFondo.classList.remove('visible'); modal.innerHTML = ''; }
+modalFondo.addEventListener('click', (e) => { if (e.target === modalFondo) cerrarModal(); });
+modal.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar]')) cerrarModal(); });
+
+function confirmar(titulo, texto, textoBoton, peligro) {
+  return new Promise(res => {
+    abrirModal(`<h2>${esc(titulo)}</h2><div class="cuerpo">${texto}</div>
+      <div class="modal-botones">
+        <button class="btn-primario gris" data-cerrar>Cancelar</button>
+        <button class="btn-primario ${peligro ? 'rojo' : ''}" id="m-ok">${esc(textoBoton || 'Aceptar')}</button>
+      </div>`);
+    modal.querySelector('#m-ok').onclick = () => { cerrarModal(); res(true); };
+    modal.querySelector('[data-cerrar]').onclick = () => { cerrarModal(); res(false); };
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('visible');
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('visible'), 3000);
+}
+
+/* ---------------- Historial ---------------- */
+function abrirHistorial(ejId) {
+  const ej = ejercicioPorId(ejId);
+  const reg = datos.registro[ejId] || {};
+  const fechas = Object.keys(reg).filter(f => reg[f].some(s => s.hecho)).sort().reverse().slice(0, 30);
+  let h = `<h2>${esc(ej.nombre)}</h2><div class="cuerpo">`;
+  if (!fechas.length) h += '<p class="vacio">Todavía no hay sesiones registradas.</p>';
+  fechas.forEach(f => {
+    h += `<div class="hist-item"><div class="f">${fechaBonita(f)}${f === hoyISO() ? ' (hoy)' : ''}</div><div>${resumenSeries(ej, reg[f])}</div></div>`;
+  });
+  h += `</div><div class="modal-botones"><button class="btn-primario" data-cerrar>Cerrar</button></div>`;
+  abrirModal(h);
+}
+
+function abrirResumenHoy() {
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  let h = `<h2>Resumen de hoy · ${esc(dia.nombre)}</h2><div class="cuerpo">`;
+  dia.ejercicios.forEach(ej => {
+    h += `<div class="hist-item"><div class="f" style="text-transform:none">${esc(ej.nombre)}</div><div>${resumenSeries(ej, seriesHoy(ej)) || '—'}</div></div>`;
+  });
+  h += `</div><div class="modal-botones"><button class="btn-primario" data-cerrar>Cerrar</button></div>`;
+  abrirModal(h);
+}
+
+/* ---------------- Edición de días y ejercicios ---------------- */
+document.getElementById('btn-editar').addEventListener('click', () => { ui.edicion = !ui.edicion; render(); });
+
+const DIAS_SEMANA = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+function editarDia(diaId) {
+  const dia = diaId ? datos.dias.find(d => d.id === diaId) : { nombre: 'Día ' + String.fromCharCode(65 + datos.dias.length), sub: '', semana: [], ejercicios: [] };
+  abrirModal(`<h2>${diaId ? 'Editar día' : 'Nuevo día'}</h2><div class="form">
+    <label class="bloque" for="f-nombre">Nombre</label><input type="text" id="f-nombre" value="${esc(dia.nombre)}">
+    <label class="bloque" for="f-sub">Descripción corta</label><input type="text" id="f-sub" value="${esc(dia.sub)}" placeholder="Ej. Empuje y Equilibrio">
+    <label class="bloque">Días de la semana en que toca</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${[1, 2, 3, 4, 5, 6, 0].map(n => `<button type="button" class="btn-sec dsem ${dia.semana.includes(n) ? 'sel' : ''}" data-n="${n}" style="${dia.semana.includes(n) ? 'background:var(--azul);color:#fff;border-color:var(--azul)' : ''}">${DIAS_SEMANA[n]}</button>`).join('')}
+    </div>
+    </div><div class="modal-botones">
+      <button class="btn-primario gris" data-cerrar>Cancelar</button>
+      <button class="btn-primario" id="m-ok">Guardar</button>
+    </div>`);
+  const sem = new Set(dia.semana);
+  modal.querySelectorAll('.dsem').forEach(b => b.onclick = () => {
+    const n = +b.dataset.n;
+    if (sem.has(n)) { sem.delete(n); b.style = ''; } else { sem.add(n); b.style = 'background:var(--azul);color:#fff;border-color:var(--azul)'; }
+  });
+  modal.querySelector('#m-ok').onclick = () => {
+    const nombre = modal.querySelector('#f-nombre').value.trim() || 'Día';
+    const sub = modal.querySelector('#f-sub').value.trim();
+    if (diaId) { dia.nombre = nombre; dia.sub = sub; dia.semana = [...sem]; }
+    else { const nuevo = { id: uid('dia'), nombre, sub, semana: [...sem], ejercicios: [] }; datos.dias.push(nuevo); ui.diaId = nuevo.id; }
+    guardar(); cerrarModal(); render();
+  };
+}
+
+async function borrarDia(diaId) {
+  const dia = datos.dias.find(d => d.id === diaId);
+  if (!dia) return;
+  const ok = await confirmar('Eliminar día', `¿Eliminar <b>${esc(dia.nombre)}</b> y sus ${dia.ejercicios.length} ejercicios? El historial de pesos se conserva.`, 'Eliminar', true);
+  if (!ok) return;
+  datos.dias = datos.dias.filter(d => d.id !== diaId);
+  ui.diaId = null; guardar(); render();
+}
+
+function editarEjercicio(ejId) {
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  const ej = ejId ? dia.ejercicios.find(e => e.id === ejId) : { nombre: '', series: 3, objetivo: '10–12', tipo: 'peso', carga: '', nota: '', porLado: false, descanso: null };
+  abrirModal(`<h2>${ejId ? 'Editar ejercicio' : 'Nuevo ejercicio'}</h2><div class="form">
+    <label class="bloque" for="f-nombre">Nombre</label><input type="text" id="f-nombre" value="${esc(ej.nombre)}" placeholder="Ej. Press de pecho">
+    <label class="bloque" for="f-tipo">Qué se anota</label>
+    <select id="f-tipo">
+      <option value="peso" ${ej.tipo === 'peso' ? 'selected' : ''}>Peso (kg) y repeticiones</option>
+      <option value="reps" ${ej.tipo === 'reps' ? 'selected' : ''}>Solo repeticiones (sin peso)</option>
+      <option value="tiempo" ${ej.tipo === 'tiempo' ? 'selected' : ''}>Tiempo en segundos</option>
+    </select>
+    <label class="bloque" for="f-series">Número de series</label><input type="number" id="f-series" inputmode="numeric" min="1" max="10" value="${ej.series}">
+    <label class="bloque" for="f-obj">Objetivo por serie (repeticiones o segundos)</label><input type="text" id="f-obj" value="${esc(ej.objetivo)}" placeholder="Ej. 10–12">
+    <label class="check-linea"><input type="checkbox" id="f-lado" ${ej.porLado ? 'checked' : ''}> Se hace por cada lado (brazo / pierna)</label>
+    <label class="bloque" for="f-carga">Carga orientativa (texto)</label><input type="text" id="f-carga" value="${esc(ej.carga)}" placeholder="Ej. Carga baja (10–15 kg)">
+    <label class="bloque" for="f-desc">Descanso propio en segundos (vacío = usar el general)</label><input type="number" id="f-desc" inputmode="numeric" min="5" value="${ej.descanso || ''}">
+    <label class="bloque" for="f-nota">Cómo se hace / notas</label><textarea id="f-nota">${esc(ej.nota)}</textarea>
+    </div><div class="modal-botones">
+      <button class="btn-primario gris" data-cerrar>Cancelar</button>
+      <button class="btn-primario" id="m-ok">Guardar</button>
+    </div>`);
+  modal.querySelector('#m-ok').onclick = () => {
+    const v = id => modal.querySelector(id).value;
+    const nombre = v('#f-nombre').trim();
+    if (!nombre) { toast('Escribe un nombre'); return; }
+    const nuevo = {
+      id: ej.id || uid('ej'), nombre, tipo: v('#f-tipo'),
+      series: Math.min(10, Math.max(1, parseInt(v('#f-series'), 10) || 3)),
+      objetivo: v('#f-obj').trim(), porLado: modal.querySelector('#f-lado').checked,
+      carga: v('#f-carga').trim(), nota: v('#f-nota').trim(),
+      descanso: parseInt(v('#f-desc'), 10) || null
+    };
+    if (ejId) Object.assign(ej, nuevo); else dia.ejercicios.push(nuevo);
+    guardar(); cerrarModal(); render();
+  };
+}
+
+async function borrarEjercicio(ejId) {
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  const ej = dia.ejercicios.find(e => e.id === ejId);
+  const ok = await confirmar('Eliminar ejercicio', `¿Quitar <b>${esc(ej.nombre)}</b> de ${esc(dia.nombre)}?`, 'Eliminar', true);
+  if (!ok) return;
+  dia.ejercicios = dia.ejercicios.filter(e => e.id !== ejId);
+  guardar(); render();
+}
+
+function moverEjercicio(ejId, dir) {
+  const dia = datos.dias.find(d => d.id === ui.diaId);
+  const i = dia.ejercicios.findIndex(e => e.id === ejId);
+  const j = i + dir;
+  if (j < 0 || j >= dia.ejercicios.length) return;
+  [dia.ejercicios[i], dia.ejercicios[j]] = [dia.ejercicios[j], dia.ejercicios[i]];
+  guardar(); render();
+}
+
+/* ---------------- Ajustes ---------------- */
+document.getElementById('btn-ajustes').addEventListener('click', abrirAjustes);
+
+function abrirAjustes() {
+  const a = datos.ajustes;
+  abrirModal(`<h2>Ajustes</h2>
+    <div class="ajuste">
+      <div class="lbl">Descanso entre series<small>Se activa al marcar ✓</small></div>
+      <div class="stepper"><button id="a-menos" aria-label="Menos">−</button><input type="number" id="a-desc" inputmode="numeric" min="10" step="5" value="${a.descanso}" aria-label="Segundos de descanso"><button id="a-mas" aria-label="Más">+</button></div>
+    </div>
+    <div class="ajuste"><div class="lbl">Sonido al terminar</div><button class="interruptor ${a.sonido ? 'on' : ''}" id="a-sonido" role="switch" aria-checked="${a.sonido}" aria-label="Sonido"></button></div>
+    <div class="ajuste"><div class="lbl">Vibración</div><button class="interruptor ${a.vibracion ? 'on' : ''}" id="a-vibr" role="switch" aria-checked="${a.vibracion}" aria-label="Vibración"></button></div>
+    <div class="ajuste"><div class="lbl">Letra aún más grande</div><button class="interruptor ${a.textoGrande ? 'on' : ''}" id="a-texto" role="switch" aria-checked="${a.textoGrande}" aria-label="Letra grande"></button></div>
+    <div class="ajuste"><div class="lbl">Probar aviso<small>Suena y vibra como al acabar el descanso</small></div><button class="btn-sec" id="a-probar">Probar</button></div>
+
+    <div class="seccion-titulo">Copia de seguridad</div>
+    <p class="cuerpo" style="margin:0 0 10px;color:var(--texto-suave);font-size:.85rem">Guarda un archivo con la rutina y todo el historial. Útil si cambias de móvil.</p>
+    <button class="btn-primario gris" id="a-exportar">⬇ Exportar copia (JSON)</button>
+    <button class="btn-primario gris" id="a-importar">⬆ Importar copia</button>
+
+    <div class="seccion-titulo">Rutina</div>
+    <button class="btn-primario gris" id="a-restaurar">Restaurar rutina original del plan</button>
+    <button class="btn-primario gris" id="a-reiniciar-hoy" style="margin-top:10px">Borrar lo anotado hoy en este día</button>
+
+    <div class="modal-botones"><button class="btn-primario" data-cerrar>Cerrar</button></div>
+    <p style="text-align:center;color:var(--texto-suave);font-size:.75rem;margin:14px 0 0">Mi Gimnasio · datos guardados solo en este dispositivo${navigator.onLine ? '' : ' · sin conexión'}</p>`);
+
+  const inDesc = modal.querySelector('#a-desc');
+  const setDesc = v => { v = Math.max(10, Math.min(600, Math.round(v / 5) * 5 || 90)); a.descanso = v; inDesc.value = v; guardar(); };
+  modal.querySelector('#a-menos').onclick = () => setDesc(a.descanso - 5);
+  modal.querySelector('#a-mas').onclick = () => setDesc(a.descanso + 5);
+  inDesc.onchange = () => setDesc(parseInt(inDesc.value, 10));
+
+  const sw = (sel, clave, despues) => {
+    const b = modal.querySelector(sel);
+    b.onclick = () => { a[clave] = !a[clave]; b.classList.toggle('on', a[clave]); b.setAttribute('aria-checked', a[clave]); guardar(); if (despues) despues(); };
+  };
+  sw('#a-sonido', 'sonido', prepararAudio);
+  sw('#a-vibr', 'vibracion');
+  sw('#a-texto', 'textoGrande', render);
+  modal.querySelector('#a-probar').onclick = () => { prepararAudio(); avisar(); };
+  modal.querySelector('#a-exportar').onclick = exportar;
+  modal.querySelector('#a-importar').onclick = () => document.getElementById('file-import').click();
+  modal.querySelector('#a-restaurar').onclick = async () => {
+    const ok = await confirmar('Restaurar rutina', 'Se sustituyen los días y ejercicios por los del plan original. <b>El historial de pesos se conserva.</b>', 'Restaurar');
+    if (!ok) return;
+    datos.dias = clonar(RUTINA_DEFECTO); ui.diaId = null; guardar(); render(); toast('Rutina restaurada');
+  };
+  modal.querySelector('#a-reiniciar-hoy').onclick = async () => {
+    const dia = datos.dias.find(d => d.id === ui.diaId);
+    if (!dia) return;
+    const ok = await confirmar('Borrar lo de hoy', `Se borran las series anotadas hoy en <b>${esc(dia.nombre)}</b>.`, 'Borrar', true);
+    if (!ok) return;
+    const hoy = hoyISO();
+    dia.ejercicios.forEach(e => { if (datos.registro[e.id]) delete datos.registro[e.id][hoy]; });
+    detenerTimer(); guardar(); render(); toast('Anotaciones de hoy borradas');
+  };
+}
+
+/* ---------------- Exportar / importar ---------------- */
+async function exportar() {
+  const nombre = 'mi-gimnasio-copia-' + hoyISO() + '.json';
+  const json = JSON.stringify(datos, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  try {
+    const archivo = new File([blob], nombre, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      await navigator.share({ files: [archivo], title: 'Copia de Mi Gimnasio' });
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  toast('Copia descargada: ' + nombre);
+}
+
+document.getElementById('file-import').addEventListener('change', async (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  try {
+    const texto = await f.text();
+    const d = JSON.parse(texto);
+    if (!d || !Array.isArray(d.dias)) throw new Error('formato');
+    const nSes = Object.values(d.registro || {}).reduce((n, r) => n + Object.keys(r).length, 0);
+    const ok = await confirmar('Importar copia', `El archivo contiene <b>${d.dias.length} días</b> y ${nSes} registros. <b>Sustituirá</b> todo lo que hay ahora en este móvil.`, 'Importar', true);
+    if (!ok) return;
+    datos = normalizar(d); ui.diaId = null; guardar(); render(); cerrarModal(); toast('Copia importada correctamente');
+  } catch (e) {
+    toast('El archivo no es una copia válida');
+  }
+});
+
+/* ---------------- Arranque ---------------- */
+render();
+// Refresca la fecha si la app queda abierta de un día para otro
+setInterval(() => { if (document.getElementById('fecha').textContent !== fechaBonita(hoyISO(), true)) render(); }, 60000);
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW no registrado', e));
+  });
+}
+</script>
+</body>
+</html>

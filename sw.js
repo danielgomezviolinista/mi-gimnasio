@@ -1,6 +1,6 @@
 /* Service Worker básico: deja la aplicación disponible sin internet.
    Estrategia: sirve desde caché y, si hay red, actualiza la copia en segundo plano. */
-const CACHE = 'mi-gimnasio-v1';
+const CACHE = 'mi-gimnasio-v2';
 const FILES = [
   './',
   './index.html',
